@@ -1,5 +1,9 @@
 # Architecture Diagram: Equipment Loans API (Track A, EC2 + RDS MySQL)
 
+![Architecture diagram](architecture.png)
+
+Editable source (rendered by GitHub):
+
 ```mermaid
 flowchart LR
     U["Client"] -->|"HTTP :80"| EC2
