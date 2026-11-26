@@ -27,5 +27,3 @@ flowchart LR
 | Secrets | DB password passed via systemd environment (lab only). Production: Secrets Manager / SSM Parameter Store. |
 | Transport | HTTP only in this demo; production would put an ALB with HTTPS in front. |
 | SQL safety | Parameterized queries; update columns come from a fixed whitelist. |
-
-> For submission, screenshot the rendered diagram (GitHub renders Mermaid) or redraw it in draw.io with AWS icons.

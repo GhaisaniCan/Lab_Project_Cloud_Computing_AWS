@@ -1,10 +1,12 @@
-# Design Brief: Equipment Loans API
+# Design Brief
 
-**Course:** AWS Cloud Computing, Individual Project, Week 12
-**Track:** A (Cloud VM: EC2 + RDS MySQL)
+## Equipment Loans API
+Track: A (Cloud VM: EC2 + RDS MySQL)
 
 ## 1. Use case
-Campus labs and student organizations lend out equipment (cameras, projectors, microcontroller kits). Records are usually kept in spreadsheets, so it is hard to see what is available, who has an item, and when it is due. This project provides a small REST API backed by a relational database to track equipment and its loan status.
+Campus labs and student organizations lend out equipment. However, records are usually kept in spreadsheets, so it is hard to see what is available, who has an item, and when it is due. This project provides a small REST API backed by a relational database to track equipment and its loan status.
+
+
 
 ## 2. Data entity: `equipment`
 | Column | Type | Notes |
