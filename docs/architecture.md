@@ -2,20 +2,12 @@
 
 ```mermaid
 flowchart LR
-    U["Client<br/>curl / Postman / browser"] -->|"HTTP :80"| EC2
+    U["Client"] -->|"HTTP :80"| EC2
 
-    subgraph AWS["AWS Academy Sandbox - us-east-1"]
-        subgraph VPC["Default VPC"]
-            subgraph PUB["Public subnet"]
-                EC2["EC2 t3.micro (Amazon Linux 2023)<br/>Flask + gunicorn on :80<br/>SG loans-ec2-sg: 80, 22 from 0.0.0.0/0"]
-            end
-            subgraph PRIV["DB subnet group (no public access)"]
-                RDS[("RDS MySQL 8.0 db.t3.micro<br/>db: loans, table: equipment<br/>SG loans-rds-sg: 3306 from loans-ec2-sg only")]
-            end
-            EC2 -->|"MySQL :3306 (SG-to-SG rule)"| RDS
-        end
-        PROFILE{{"IAM: LabInstanceProfile / LabRole<br/>attached to EC2 (SSM Session Manager)"}}
-        PROFILE -.-> EC2
+    subgraph VPC["AWS us-east-1 / Default VPC"]
+        EC2["EC2 t3.micro<br/>Flask app<br/>IAM: LabRole"]
+        RDS[("RDS MySQL<br/>private")]
+        EC2 -->|"MySQL :3306"| RDS
     end
 ```
 
