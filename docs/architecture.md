@@ -1,17 +1,13 @@
 # Architecture Diagram: Equipment Loans API (Track A, EC2 + RDS MySQL)
 
-![Architecture diagram](architecture.png)
-
-Editable source (rendered by GitHub):
-
 ```mermaid
 flowchart LR
     U["Client"] -->|"HTTP :80"| EC2
 
     subgraph VPC["AWS us-east-1 / Default VPC"]
-        EC2["EC2 t3.micro<br/>Flask app<br/>IAM: LabRole"]
-        RDS[("RDS MySQL<br/>private")]
-        EC2 -->|"MySQL :3306"| RDS
+        EC2["EC2 t3.micro<br/>Flask app<br/>IAM: LabRole<br/>SG: loans-ec2-sg (80, 22)"]
+        RDS[("RDS MySQL (private)<br/>SG: loans-rds-sg (3306)")]
+        EC2 -->|"MySQL :3306<br/>only from EC2 SG"| RDS
     end
 ```
 
