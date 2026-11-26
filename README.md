@@ -1,10 +1,10 @@
 # Equipment Loans API (AWS Track A: EC2 + RDS MySQL)
 
-REST API for tracking borrowable equipment: **Flask on EC2**, data in **RDS MySQL**. Individual project for AWS Cloud Computing (Week 12), built for the AWS Academy Cloud Foundations Sandbox (us-east-1).
+REST API for tracking loaned equipment: Flask on EC2, data in RDS MySQL. Built in the AWS Academy Cloud Foundations Sandbox.
 
 - Design brief: [docs/design-brief.md](docs/design-brief.md)
 - Architecture diagram: [docs/architecture.md](docs/architecture.md)
-- Evidence checklist: [evidence/README.md](evidence/README.md)
+- AWS evidence (screenshots and test output): [evidence/](evidence/)
 
 ## Endpoints
 | Method | Path | Purpose |
@@ -20,23 +20,22 @@ REST API for tracking borrowable equipment: **Flask on EC2**, data in **RDS MySQ
 ```
 app/app.py            Flask app (CRUD + /health)
 app/requirements.txt
-scripts/provision.sh  Security groups, RDS, EC2 (user-data installs the app)
+scripts/provision.sh  Security groups, RDS, EC2 
 scripts/test-api.sh   Connectivity + CRUD smoke test
 scripts/teardown.sh   Delete everything
 docs/                 Design brief + architecture
 evidence/             Screenshots and test outputs
 ```
 
-## Deployment plan
-1. Start the lab, open the **Lab IDE** (LabIDEURL under Details → Show). Its terminal has AWS credentials preconfigured.
-2. Get the code into the IDE (`git clone <your repo>` or upload the folder).
-3. `aws sts get-caller-identity` (screenshot).
-4. `DB_PASSWORD='YourPass12345' bash scripts/provision.sh`. This takes about 10 minutes, mostly RDS. It writes `.deploy-state` with the API URL.
-5. Wait ~2 min after it finishes, then `bash scripts/test-api.sh | tee evidence/test-output.txt`.
-6. Take the console screenshots from the evidence checklist.
-7. `bash scripts/teardown.sh` (optional; the sandbox also wipes everything when the timer hits 0:00).
+## Deployment
+Run from AWS CloudShell in `us-east-1`:
 
-## Sandbox notes
-- Only `us-east-1`. Instance types limited to t2/t3 nano to medium; RDS Multi-AZ and enhanced monitoring are unsupported (the script disables both).
-- The sandbox **deletes everything at session end**, so re-run `provision.sh` for each session and take your evidence in the same session.
-- Troubleshooting: on the instance, `sudo journalctl -u loans -n 50` and `sudo cat /var/log/cloud-init-output.log` (connect via EC2 console → Connect → Session Manager).
+1. Clone this repo.
+2. `DB_PASSWORD='<password>' bash scripts/provision.sh`
+   - Creates two security groups (the DB accepts port 3306 only from the app's group).
+   - Creates a private RDS MySQL instance (about 10 minutes).
+   - Launches an EC2 instance whose user-data installs the app as a systemd service.
+   - Saves the API URL to `.deploy-state`.
+3. `bash scripts/test-api.sh` checks `/health` (EC2 → RDS) and runs every CRUD endpoint.
+4. `bash scripts/teardown.sh` removes all resources.
+
