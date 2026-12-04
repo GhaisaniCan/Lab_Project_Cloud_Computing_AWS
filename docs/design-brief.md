@@ -36,7 +36,7 @@ Database `loans`, table created automatically on app start.
 ## 4. Components
 - **EC2 t3.micro:** Amazon Linux 2023, Flask app under gunicorn as a systemd service, installed through user-data.
 - **RDS MySQL db.t3.micro:** private, single-AZ, 20 GB gp2.
-- **Security groups:** EC2 SG (80/22 public); RDS SG (3306 only from EC2 SG).
+- **Security groups:** EC2 SG (80 public, no SSH; admin via SSM); RDS SG (3306 only from EC2 SG).
 - **IAM:** `LabInstanceProfile` on EC2.
 
 See `docs/architecture.md` for the diagram and security table.

@@ -14,8 +14,8 @@ echo "Default VPC: $VPC"
 
 # --- Security groups -------------------------------------------------------
 EC2_SG=$(aws ec2 create-security-group --group-name loans-ec2-sg --description "Loans app" --vpc-id "$VPC" --query GroupId --output text)
+# Only HTTP is public. No SSH: admin access goes through SSM Session Manager (LabInstanceProfile).
 aws ec2 authorize-security-group-ingress --group-id "$EC2_SG" --protocol tcp --port 80 --cidr 0.0.0.0/0 >/dev/null
-aws ec2 authorize-security-group-ingress --group-id "$EC2_SG" --protocol tcp --port 22 --cidr 0.0.0.0/0 >/dev/null
 
 RDS_SG=$(aws ec2 create-security-group --group-name loans-rds-sg --description "Loans MySQL" --vpc-id "$VPC" --query GroupId --output text)
 # Only the app's security group may reach MySQL.

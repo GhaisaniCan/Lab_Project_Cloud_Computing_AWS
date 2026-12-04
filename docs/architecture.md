@@ -5,7 +5,7 @@ flowchart LR
     U["Client"] -->|"HTTP :80"| EC2
 
     subgraph VPC["AWS us-east-1 / Default VPC"]
-        EC2["EC2 t3.micro<br/>Flask app<br/>IAM: LabRole<br/>SG: loans-ec2-sg (80, 22)"]
+        EC2["EC2 t3.micro<br/>Flask app<br/>IAM: LabRole<br/>SG: loans-ec2-sg (80 only)"]
         RDS[("RDS MySQL (private)<br/>SG: loans-rds-sg (3306)")]
         EC2 -->|"MySQL :3306<br/>only from EC2 SG"| RDS
     end
@@ -20,7 +20,7 @@ flowchart LR
 ## IAM / security
 | Item | Setting |
 |---|---|
-| EC2 security group | Inbound 80 and 22 from anywhere (lab demo; restrict 22 to your IP in production). |
+| EC2 security group | Inbound 80 only. No SSH port; shell access is through SSM Session Manager. |
 | RDS security group | Inbound 3306 **only from the EC2 security group**. |
 | RDS exposure | `--no-publicly-accessible`, single-AZ (Multi-AZ not allowed in sandbox). |
 | IAM | `LabInstanceProfile` (LabRole) attached to EC2; sandbox forbids creating roles. |
