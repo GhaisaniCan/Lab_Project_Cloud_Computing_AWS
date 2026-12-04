@@ -1,12 +1,31 @@
 # Equipment Loans API (AWS Track A: EC2 + RDS MySQL)
 
-REST API for tracking loaned equipment: Flask on EC2, data in RDS MySQL. Built in the AWS Academy Cloud Foundations Sandbox.
+REST API for tracking loaned equipment: Flask on EC2, data in RDS MySQL. Built in the AWS Academy Cloud Foundations Sandbox (us-east-1).
 
 - Design brief: [docs/design-brief.md](docs/design-brief.md)
-- Architecture diagram: [docs/architecture.md](docs/architecture.md)
-- AWS evidence (screenshots and test output): [evidence/](evidence/)
+- Architecture detail: [docs/architecture.md](docs/architecture.md)
+- Testing evidence: [evidence/](evidence/)
+- Demo video: `<ADD LINK>`
 
-## Endpoints
+## As-built architecture
+
+![Architecture](docs/architecture.png)
+
+Client → HTTP :80 → EC2 (Flask + gunicorn) → MySQL :3306 → RDS (private). The database accepts connections only from the app's security group.
+
+## AWS services used
+| Service | Role |
+|---|---|
+| EC2 (t3.micro, Amazon Linux 2023) | Runs the Flask app under gunicorn as a systemd service (auto-restarts on crash) |
+| RDS MySQL 8 (db.t3.micro, single-AZ, private) | Persistent storage |
+| VPC (default) + Security Groups | `loans-ec2-sg` (80 public, no SSH); `loans-rds-sg` (3306 from EC2 SG only) |
+| IAM (`LabInstanceProfile` / `LabRole`) | Instance profile for SSM access (sandbox forbids creating roles) |
+| Systems Manager | Used by the failure test to run a command on the instance |
+| CloudShell | Used to run the provisioning scripts |
+
+Why these: relational loan data fits MySQL; EC2 + RDS is the track the sandbox supports (no API Gateway/DynamoDB). Trade-offs: single instance and single-AZ DB (sandbox limits) means no high availability; see Limitations.
+
+## API endpoints
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | EC2 → RDS connectivity check |
@@ -18,24 +37,46 @@ REST API for tracking loaned equipment: Flask on EC2, data in RDS MySQL. Built i
 
 ## Repo layout
 ```
-app/app.py            Flask app (CRUD + /health)
-app/requirements.txt
-scripts/provision.sh  Security groups, RDS, EC2 
-scripts/test-api.sh   Connectivity + CRUD smoke test
-scripts/teardown.sh   Delete everything
-docs/                 Design brief + architecture
-evidence/             Screenshots and test outputs
+app/app.py                Flask app (CRUD + /health)
+app/requirements.txt      Dependencies
+scripts/provision.sh      Security groups, RDS, EC2 (user-data installs the app)
+scripts/test-api.sh       Connectivity + CRUD smoke test
+scripts/test-resilience.sh  Persistence, security, failure/recovery tests
+scripts/teardown.sh       Delete everything
+docs/                     Design brief + architecture
+evidence/                 Screenshots and test outputs
 ```
 
 ## Deployment
-Run from AWS CloudShell in `us-east-1`:
+Run from AWS CloudShell (or the Lab IDE terminal) in `us-east-1`:
 
-1. Clone this repo.
+1. `git clone <this repo> && cd <repo>`
 2. `DB_PASSWORD='<password>' bash scripts/provision.sh`
    - Creates two security groups (the DB accepts port 3306 only from the app's group).
    - Creates a private RDS MySQL instance (about 10 minutes).
    - Launches an EC2 instance whose user-data installs the app as a systemd service.
-   - Saves the API URL to `.deploy-state`.
-3. `bash scripts/test-api.sh` checks `/health` (EC2 → RDS) and runs every CRUD endpoint.
-4. `bash scripts/teardown.sh` removes all resources.
+   - Saves the API URL to `.deploy-state` (git-ignored).
+3. Wait ~2 minutes, then open `http://<EC2 public IP>/health`.
 
+## Testing
+```bash
+bash scripts/test-api.sh | tee evidence/05-test-output.txt            # CRUD + connectivity
+bash scripts/test-resilience.sh all | tee evidence/07-resilience-output.txt
+```
+| Test | What it proves |
+|---|---|
+| Persistence | A record created before an EC2 reboot is still returned afterwards (data lives in RDS, not on the instance). |
+| Security | RDS is not public; its SG allows 3306 only from the EC2 SG; direct MySQL access from outside is blocked; SQL-injection payload is stored as plain text; malformed/invalid input returns 404/400. |
+| Failure/recovery 1 | Killing the app process: systemd restarts it and `/health` returns 200 without manual action. |
+| Failure/recovery 2 | Rebooting RDS: API returns 500 while it is down, then recovers by itself once the DB is available. |
+
+## Cleanup
+```bash
+bash scripts/teardown.sh
+```
+Terminates the EC2 instance, deletes the RDS instance (no final snapshot) and both security groups. Confirm in the EC2 and RDS consoles that nothing remains running. The sandbox also deletes everything when the session timer reaches 0:00.
+
+## Limitations
+- HTTP only, no API authentication (lab demo); production would add an ALB with HTTPS and an auth layer.
+- Single EC2 instance and single-AZ RDS: no high availability.
+- The DB password is passed to the instance through user-data/systemd environment; production should use Secrets Manager.
