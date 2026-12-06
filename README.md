@@ -4,7 +4,7 @@ REST API for tracking loaned equipment: Flask on EC2, data in RDS MySQL. Built i
 
 - Design brief: [docs/design-brief.md](docs/design-brief.md)
 - Architecture detail: [docs/architecture.md](docs/architecture.md)
-- Testing evidence: [evidence/](evidence/)
+- Testing evidence (final): [evidence/Assignment_14/](evidence/Assignment_14/); Week 12 setup evidence: [evidence/Assignment_12/](evidence/Assignment_12/)
 - Demo video: `<ADD LINK>`
 
 ## As-built architecture
@@ -44,7 +44,8 @@ scripts/test-api.sh       Connectivity + CRUD smoke test
 scripts/test-resilience.sh  Persistence, security, failure/recovery tests
 scripts/teardown.sh       Delete everything
 docs/                     Design brief + architecture
-evidence/                 Screenshots and test outputs
+evidence/Assignment_12/   Week 12 setup evidence
+evidence/Assignment_14/   Final evidence: screenshots and test outputs
 ```
 
 ## Deployment
@@ -60,8 +61,8 @@ Run from AWS CloudShell (or the Lab IDE terminal) in `us-east-1`:
 
 ## Testing
 ```bash
-bash scripts/test-api.sh | tee evidence/05-test-output.txt            # CRUD + connectivity
-bash scripts/test-resilience.sh all | tee evidence/07-resilience-output.txt
+bash scripts/test-api.sh | tee evidence/Assignment_14/05-test-output.txt            # CRUD + connectivity
+bash scripts/test-resilience.sh all | tee evidence/Assignment_14/07-resilience-output.txt
 ```
 | Test | What it proves |
 |---|---|

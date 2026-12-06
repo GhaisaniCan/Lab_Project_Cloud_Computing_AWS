@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Persistence, security, and failure/recovery tests for the Equipment Loans API.
 # Run from CloudShell / Lab IDE after provision.sh. Save output as evidence:
-#   bash scripts/test-resilience.sh all | tee evidence/07-resilience-output.txt
+#   bash scripts/test-resilience.sh all | tee evidence/Assignment_14/07-resilience-output.txt
 # Usage: bash scripts/test-resilience.sh [persistence|security|recovery|all]
 set -uo pipefail
 export AWS_DEFAULT_REGION=us-east-1
