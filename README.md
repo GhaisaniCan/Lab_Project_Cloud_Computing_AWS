@@ -23,7 +23,15 @@ Client → HTTP :80 → EC2 (Flask + gunicorn) → MySQL :3306 → RDS (private)
 | Systems Manager | Used by the failure test to run a command on the instance |
 | CloudShell | Used to run the provisioning scripts |
 
-Why these: relational loan data fits MySQL; EC2 + RDS is the track the sandbox supports (no API Gateway/DynamoDB). Trade-offs: single instance and single-AZ DB (sandbox limits) means no high availability; see Limitations.
+### Design trade-offs
+| Choice | Alternative | Why this one | What it costs |
+|---|---|---|---|
+| EC2 + gunicorn | Lambda + API Gateway | Always-on process, holds DB connections, full control of the OS; Flask runs unchanged | Pay while idle; OS patching and scaling are manual |
+| RDS MySQL | MySQL installed on EC2 | Managed patching, backups and storage; data survives losing the app server | Costs more than self-hosting; less control over the engine |
+| RDS MySQL | DynamoDB | Loan records are relational (status, borrower, due date) and fit SQL queries and constraints | No automatic scaling; needs a VPC and instance sizing |
+| systemd service | Docker / ECS | Fewer moving parts for a single app; built-in auto-restart | Less portable; no image-based deploys |
+| SSM Session Manager | SSH on port 22 | No open admin port and no key files; access controlled by IAM | Depends on the SSM agent and instance role |
+| SG-to-SG rule for 3306 | CIDR range | Database access follows the app's security group, not IP addresses | Only works for sources inside the VPC |
 
 ## API endpoints
 | Method | Path | Purpose |
@@ -76,8 +84,3 @@ bash scripts/test-resilience.sh all | tee evidence/Assignment_14/07-resilience-o
 bash scripts/teardown.sh
 ```
 Terminates the EC2 instance, deletes the RDS instance (no final snapshot) and both security groups. Confirm in the EC2 and RDS consoles that nothing remains running. The sandbox also deletes everything when the session timer reaches 0:00.
-
-## Limitations
-- HTTP only, no API authentication (lab demo); production would add an ALB with HTTPS and an auth layer.
-- Single EC2 instance and single-AZ RDS: no high availability.
-- The DB password is passed to the instance through user-data/systemd environment; production should use Secrets Manager.
