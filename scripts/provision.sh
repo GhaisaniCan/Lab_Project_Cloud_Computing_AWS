@@ -2,7 +2,7 @@
 # Provisions Track A in the AWS Academy sandbox (us-east-1):
 #   default VPC -> 2 security groups -> RDS MySQL (private) -> EC2 running the Flask app.
 # Run from the Lab IDE terminal or CloudShell (credentials are preconfigured there).
-# Usage: DB_PASSWORD='ChangeMe12345' bash scripts/provision.sh
+# Usage: DB_PASSWORD='<password>' bash scripts/provision.sh
 set -euo pipefail
 export AWS_DEFAULT_REGION=us-east-1
 : "${DB_PASSWORD:?set DB_PASSWORD (8+ chars, no / @ \" or spaces)}"
