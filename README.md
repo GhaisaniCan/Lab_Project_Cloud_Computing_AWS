@@ -24,14 +24,17 @@ Client → HTTP :80 → EC2 (Flask + gunicorn) → MySQL :3306 → RDS (private)
 | CloudShell | Used to run the provisioning scripts |
 
 ### Design trade-offs
+EC2 for compute and RDS MySQL for the database are fixed by Track A, so the trade-offs below are the choices made within that setup.
+
 | Choice | Alternative | Why this one | What it costs |
 |---|---|---|---|
-| EC2 + gunicorn | Lambda + API Gateway | Always-on process, holds DB connections, full control of the OS; Flask runs unchanged | Pay while idle; OS patching and scaling are manual |
-| RDS MySQL | MySQL installed on EC2 | Managed patching, backups and storage; data survives losing the app server | Costs more than self-hosting; less control over the engine |
-| RDS MySQL | DynamoDB | Loan records are relational (status, borrower, due date) and fit SQL queries and constraints | No automatic scaling; needs a VPC and instance sizing |
-| systemd service | Docker / ECS | Fewer moving parts for a single app; built-in auto-restart | Less portable; no image-based deploys |
+| t3.micro / db.t3.micro | Larger instance classes | Enough for a small CRUD API; lowest cost | Burstable CPU; would need resizing under real load |
+| Single EC2 + single-AZ RDS | ALB + Auto Scaling group, Multi-AZ RDS | Simple and cheap; one place to look when debugging | No high availability: one instance or AZ failure takes the API down |
+| systemd + gunicorn on the instance | Docker container on EC2 | Fewer moving parts; systemd restarts the app automatically | Less portable; no image-based deploys or rollbacks |
+| User-data install at boot | Custom AMI | No image to build or maintain; the script is the documentation | Slower boot; depends on package mirrors being reachable |
 | SSM Session Manager | SSH on port 22 | No open admin port and no key files; access controlled by IAM | Depends on the SSM agent and instance role |
 | SG-to-SG rule for 3306 | CIDR range | Database access follows the app's security group, not IP addresses | Only works for sources inside the VPC |
+| DB password in systemd environment | Secrets Manager | Works in the sandbox with no extra service | Password is readable on the instance; no rotation |
 
 ## API endpoints
 | Method | Path | Purpose |
