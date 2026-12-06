@@ -5,7 +5,7 @@ REST API for tracking loaned equipment: Flask on EC2, data in RDS MySQL. Built i
 - Design brief: [docs/design-brief.md](docs/design-brief.md)
 - Architecture detail: [docs/architecture.md](docs/architecture.md)
 - Testing evidence (final): [evidence/Assignment_14/](evidence/Assignment_14/); Week 12 setup evidence: [evidence/Assignment_12/](evidence/Assignment_12/)
-- Demo video: `<ADD LINK>`
+- Demo video: https://youtu.be/_5qCCOfh3UY
 
 ## As-built architecture
 
