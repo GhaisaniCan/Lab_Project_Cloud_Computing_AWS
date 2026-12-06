@@ -1,0 +1,23 @@
+=== PERSISTENCE: data survives an EC2 reboot (it lives in RDS) ===
+created id=2
+rebooting EC2...
+{"borrower":"","category":"projector","created_at":"2026-12-06T04:44:55","due_date":null,"id":2,"name":"Persistence Test Projector","status":"available"}
+PASS: record still present after reboot
+=== SECURITY ===
+PASS: RDS PubliclyAccessible=False
+PASS: RDS SG has exactly one rule: 3306 from EC2 SG, no CIDR ranges
+PASS: EC2 SG has no SSH (22) rule; admin access is via SSM
+RDS endpoint resolves to: 172.31.43.152 (private VPC address)
+PASS: direct MySQL connection from outside the VPC is blocked/times out
+PASS: SQL-injection payload stored as plain text (id=3)
+PASS: equipment table intact after injection attempt (list=200)
+PASS: non-numeric id rejected (404)
+PASS: missing name rejected (400)
+=== FAILURE / RECOVERY 1: app process crash -> systemd restarts it ===
+before kill: NRestarts=0
+service state right after kill -9: activating
+PASS: app back automatically 7s after the kill
+after recovery: NRestarts=1 (counter went up = systemd restarted it)
+=== FAILURE / RECOVERY 2: database reboot -> API errors, then recovers ===
+/health during DB outage: HTTP 500 (500 expected)
+PASS: API healthy again 61s after DB available (no app restart needed)

@@ -1,0 +1,19 @@
+== HEALTH (EC2 -> RDS)
+{"mysql_version":"8.4.11","status":"ok"}
+
+== CREATE
+{"borrower":"","category":"camera","created_at":"2026-12-06T04:43:57","due_date":null,"id":1,"name":"Canon EOS 200D","status":"available"}
+== LIST
+[{"borrower":"","category":"camera","created_at":"2026-12-06T04:43:57","due_date":null,"id":1,"name":"Canon EOS 200D","status":"available"}]
+
+== READ 1
+{"borrower":"","category":"camera","created_at":"2026-12-06T04:43:57","due_date":null,"id":1,"name":"Canon EOS 200D","status":"available"}
+
+== UPDATE (borrow)
+{"borrower":"Budi","category":"camera","created_at":"2026-12-06T04:43:57","due_date":"2026-12-05","id":1,"name":"Canon EOS 200D","status":"borrowed"}
+
+== DELETE
+{"deleted":1}
+
+== READ after delete (expect 404)
+404
